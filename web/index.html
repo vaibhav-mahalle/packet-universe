@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PACKET // UNIVERSE — 3D Network &amp; Packet Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- ROW 1: Unified Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" id="status-dot"></span>
+        <span class="brand-name">PACKET // UNIVERSE</span>
+        <span class="mode-badge" id="mode-badge">PUBLIC</span>
+      </div>
+
+      <form class="search-bar" id="search-form">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search image (dog, eagle, nebula) or URL..."
+          value="dog"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn primary small" id="fetch-btn">Fetch</button>
+        <label class="btn ghost small" title="Import Chrome DevTools .har file">
+          .HAR
+          <input type="file" id="har-input" accept=".har,application/json" hidden />
+        </label>
+        <button type="button" class="btn ghost small" id="local-btn" title="Connect to local mitmdump engine at 127.0.0.1:8765">
+          Local
+        </button>
+      </form>
+
+      <nav class="stepper" id="stage-bar" aria-label="Network Pipeline">
+        <button type="button" class="step-pill" data-stage="dns"><span class="num">1</span>DNS</button>
+        <span class="sep">&rsaquo;</span>
+        <button type="button" class="step-pill" data-stage="tcp"><span class="num">2</span>TCP</button>
+        <span class="sep">&rsaquo;</span>
+        <button type="button" class="step-pill" data-stage="tls"><span class="num">3</span>TLS</button>
+        <span class="sep">&rsaquo;</span>
+        <button type="button" class="step-pill active" data-stage="swarm"><span class="num">4</span>Swarm</button>
+        <button type="button" class="btn accent small" id="journey-btn" title="Run active request end-to-end: DNS -> TCP -> TLS -> Swarm">
+          &#9654; Full Journey
+        </button>
+      </nav>
+
+      <button type="button" class="btn ghost small" id="sidebar-toggle" title="Toggle Inspector Panel">
+        Inspector
+      </button>
+    </header>
+
+    <!-- ROW 2, COL 1: Dedicated 100% Unobstructed 3D Viewport -->
+    <main class="viewport" id="stage-container">
+      <div class="stage-overlay-tl">
+        <div class="stage-chip" id="stage-chip">STAGE 4 &middot; MULTI-PATH SWARM MORPH</div>
+        <div class="stage-sub" id="stage-sub">Waiting for live packets...</div>
+      </div>
+
+      <div class="stage-overlay-bl">
+        <span class="mini-stat"><b class="cyan" id="stat-tcp">0</b> TCP</span>
+        <span class="mini-stat"><b class="emerald" id="stat-udp">0</b> UDP</span>
+        <span class="mini-stat"><b class="amber" id="stat-img">0</b> IMG</span>
+        <span class="mini-stat"><b id="stat-bytes">0 KB</b></span>
+      </div>
+    </main>
+
+    <!-- ROW 2, COL 2: Docked Right Inspector (Zero Overlap!) -->
+    <aside class="inspector" id="inspector">
+      <div class="inspector-tabs" id="inspector-tabs">
+        <button type="button" class="tab-btn active" data-tab="xray">X-Ray</button>
+        <button type="button" class="tab-btn" data-tab="stream">Stream <span class="tab-count" id="asset-count">0</span></button>
+        <button type="button" class="tab-btn" data-tab="hex">Hex</button>
+      </div>
+
+      <!-- TAB 1: X-Ray (Stage Telemetry + L2-L7 Stack + cwnd + Cisco Q&A) -->
+      <div class="tab-pane active" id="pane-xray">
+        <div class="section-title" id="xray-title">Multi-Path Packet Swarm</div>
+        <div class="status-box" id="xray-status">Fetching live image stream...</div>
+
+        <div class="meta-grid" id="active-meta-grid">
+          <div><span class="k">HOST</span><span class="v" id="active-host">—</span></div>
+          <div><span class="k">TRANSPORT</span><span class="v" id="active-transport">TCP + UDP</span></div>
+          <div><span class="k">SIZE</span><span class="v" id="active-size">—</span></div>
+          <div><span class="k">CHUNKS</span><span class="v" id="active-chunks">—</span></div>
+        </div>
+
+        <div class="cwnd-wrap hidden" id="cwnd-wrap">
+          <div class="micro-label">LIVE TCP CWND (AIMD SAWTOOTH)</div>
+          <canvas id="cwnd-canvas" width="300" height="88"></canvas>
+        </div>
+
+        <div class="routes-legend" id="routes-legend">
+          <div class="micro-label">3D MULTI-PATH ROUTES</div>
+          <div class="route-row"><span class="dot cyan-bg"></span><span>Path A &middot; Edge CDN</span><span class="proto-mini cyan">TCP</span></div>
+          <div class="route-row"><span class="dot amber-bg"></span><span>Path B &middot; IXP Core</span><span class="proto-mini amber">TCP</span></div>
+          <div class="route-row"><span class="dot emerald-bg"></span><span>Path C &middot; QUIC Edge</span><span class="proto-mini emerald">UDP</span></div>
+          <div class="route-row"><span class="dot violet-bg"></span><span>Path D &middot; Transit Peer</span><span class="proto-mini violet">UDP</span></div>
+        </div>
+
+        <div class="osi-section">
+          <div class="micro-label">L2&ndash;L7 ENCAPSULATION STACK</div>
+          <div class="osi-stack" id="osi-stack">
+            <div class="osi-layer" data-layer="L7"><span>L7</span><span>Application (HTTP / DNS)</span></div>
+            <div class="osi-layer" data-layer="L6"><span>L6</span><span>Security (TLS 1.3 / mTLS)</span></div>
+            <div class="osi-layer" data-layer="L4"><span>L4</span><span>Transport (TCP / UDP)</span></div>
+            <div class="osi-layer" data-layer="L3"><span>L3</span><span>Network (IPv4 / IPv6)</span></div>
+            <div class="osi-layer" data-layer="L2"><span>L2</span><span>Data Link (1500B MTU)</span></div>
+          </div>
+        </div>
+
+        <div class="qa-section">
+          <div class="micro-label">CISCO INTERVIEW Q&amp;A</div>
+          <div class="xray-qa" id="xray-qa"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Live Captured Stream -->
+      <div class="tab-pane" id="pane-stream">
+        <div class="asset-list" id="asset-list">
+          <div class="empty-hint">Search "dog", drop a .har file, or connect Local Live Chrome capture.</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Real 1460B Hex Chunks -->
+      <div class="tab-pane" id="pane-hex">
+        <div class="micro-label" id="drawer-title" style="margin-bottom:8px;">PACKET MTU CHUNKS (1460B)</div>
+        <div class="hex-list" id="drawer-body">
+          <div class="empty-hint">Select any captured packet to inspect its 1460-byte MTU hex chunks.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ROW 3: Unified Bottom Transport & Stage Controls Dock -->
+    <footer class="bottombar">
+      <div class="transport-left">
+        <button type="button" class="btn primary small" id="play-btn" title="Play / Pause (Space)">Pause</button>
+        <div class="scrubber-wrap" id="scrubber-wrap">
+          <span class="micro-label">WIRE</span>
+          <input type="range" id="morph-slider" min="0" max="1000" value="0" />
+          <span class="micro-label">SCREEN</span>
+          <span class="morph-pct" id="morph-pct">0%</span>
+        </div>
+        <div class="pace-wrap" title="Reconstruction pace (0.05x bullet-time to 3.0x fast)">
+          <span class="micro-label">PACE</span>
+          <input type="range" id="pace-slider" min="5" max="300" value="45" />
+          <span class="pace-val" id="pace-val">0.45x</span>
+        </div>
+      </div>
+
+      <!-- Context-aware right controls: Swarm buttons OR Lab Chaos buttons -->
+      <div class="transport-right" id="swarm-controls">
+        <div class="proto-group" id="proto-toggle">
+          <button type="button" class="btn ghost small active" data-proto="ALL">ALL</button>
+          <button type="button" class="btn ghost small" data-proto="TCP">TCP</button>
+          <button type="button" class="btn ghost small" data-proto="UDP">UDP</button>
+        </div>
+        <button type="button" class="btn ghost small" id="replay-btn">Replay</button>
+        <button type="button" class="btn ghost small" id="explode-btn">Explode</button>
+        <button type="button" class="btn ghost small active" id="auto-btn">Auto</button>
+      </div>
+
+      <div class="transport-right hidden" id="lab-controls"></div>
+    </footer>
+  </div>
+
+  <!-- Drag & Drop HAR Overlay -->
+  <div class="drop-overlay hidden" id="drop-overlay">
+    <div class="drop-box">
+      <div class="drop-title">DROP CHROME .HAR CAPTURE</div>
+      <div class="drop-sub">Replay real website traffic in 3D locally with zero server cost</div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
