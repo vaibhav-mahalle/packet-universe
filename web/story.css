@@ -1,0 +1,187 @@
+:root {
+  --bg: #000000;
+  --cream: #ece6d8;
+  --muted: #7a8294;
+  --blue: #58c4dd;
+  --gold: #f0c05a;
+  --green: #83c167;
+  --red: #fc6255;
+  --serif: "EB Garamond", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #080b12 0%, #000000 72%);
+  color: var(--cream);
+  font-family: var(--serif);
+  user-select: none;
+}
+
+#manim-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+.film-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.film-top > * {
+  pointer-events: auto;
+}
+
+.quiet-link {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.15s ease;
+}
+
+.quiet-link:hover {
+  color: var(--blue);
+}
+
+.chapter-heading {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(236, 230, 216, 0.88);
+}
+
+.film-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 45%, rgba(0, 0, 0, 0));
+  z-index: 10;
+}
+
+.caption {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--cream);
+  text-align: center;
+  max-width: 780px;
+  line-height: 1.35;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+.timeline-bar {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctrl {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(236, 230, 216, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cream);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ctrl:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.ctrl.play {
+  min-width: 64px;
+  border-color: rgba(88, 196, 221, 0.45);
+  color: var(--blue);
+}
+
+.scrubber-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#timeline {
+  width: 100%;
+  accent-color: var(--blue);
+  cursor: pointer;
+  height: 4px;
+  outline: none;
+}
+
+.scene-dots {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.sdot {
+  font-family: var(--mono);
+  font-size: 10px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.sdot:hover {
+  color: var(--cream);
+}
+
+.sdot.active {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.scene-counter {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 42px;
+  text-align: right;
+}

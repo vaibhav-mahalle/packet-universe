@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>But What Is a Network Packet? · Visual Film</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./story.css" />
+</head>
+<body>
+  <canvas id="manim-stage"></canvas>
+
+  <!-- Whisper-quiet top bar -->
+  <header class="film-top">
+    <a class="quiet-link" href="./index.html">&larr; 3D Swarm</a>
+    <div class="chapter-heading" id="chapter-heading">Chapter 1 &middot; From Image to Bytes</div>
+    <a class="quiet-link" href="./learn.html">Byte Inspector &rarr;</a>
+  </header>
+
+  <!-- Crisp 3B1B-style narration caption & slim timeline -->
+  <footer class="film-bottom">
+    <div class="caption" id="caption">Every image on your screen begins as a grid of raw numeric bytes.</div>
+
+    <div class="timeline-bar">
+      <div class="transport">
+        <button type="button" class="ctrl" id="prev-btn" title="Previous Scene (Left Arrow)">&#9664;</button>
+        <button type="button" class="ctrl play" id="play-btn" title="Play / Pause (Space)">Pause</button>
+        <button type="button" class="ctrl" id="next-btn" title="Next Scene (Right Arrow)">&#9654;</button>
+      </div>
+
+      <div class="scrubber-wrap">
+        <input type="range" id="timeline" min="0" max="6000" value="0" />
+        <div class="scene-dots" id="scene-dots">
+          <button type="button" class="sdot active" data-scene="0">1. Image &rarr; Bytes</button>
+          <button type="button" class="sdot" data-scene="1">2. 1460B Slice</button>
+          <button type="button" class="sdot" data-scene="2">3. Header Wrap</button>
+          <button type="button" class="sdot" data-scene="3">4. TCP vs UDP</button>
+          <button type="button" class="sdot" data-scene="4">5. JSON &rarr; Protobuf</button>
+          <button type="button" class="sdot" data-scene="5">6. Reassemble</button>
+        </div>
+      </div>
+
+      <div class="scene-counter" id="scene-counter">1 / 6</div>
+    </div>
+  </footer>
+
+  <script type="module" src="./story.js"></script>
+</body>
+</html>
