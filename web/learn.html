@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Networking Essentials · Interactive Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./learn.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="back-link" href="./index.html">&larr; 3D Packet Swarm</a>
+      <div class="nav-title">Networking Essentials &middot; Chapter 1</div>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">CHAPTER 01 &middot; FOUNDATIONS</div>
+      <h1>What Actually Moves Across the Wire</h1>
+      <p class="lead">
+        Inspect real packet headers bit by bit, compare JSON against binary Protobuf on the wire,
+        and watch how TCP and UDP behave when a packet disappears mid-flight.
+      </p>
+    </section>
+
+    <!-- INTERACTIVE 1A: REAL PACKET HEADER ANATOMY -->
+    <section class="card" id="packet-section">
+      <div class="card-head">
+        <div>
+          <h2>1. Real Packet Header Inspector</h2>
+          <p class="sub">Select a protocol layer below, then click any RFC header field to see its exact byte offset and role.</p>
+        </div>
+        <div class="segmented" id="transport-switch">
+          <button type="button" class="seg active" data-proto="tcp">TCP (20 B)</button>
+          <button type="button" class="seg" data-proto="udp">UDP (8 B)</button>
+        </div>
+      </div>
+
+      <!-- Proportional Frame Strip -->
+      <div class="frame-strip" id="frame-strip">
+        <button type="button" class="frame-seg eth" data-layer="eth" style="flex: 14">
+          <span class="seg-tag">L2</span><span class="seg-name">Ethernet</span><span class="seg-bytes">14 B</span>
+        </button>
+        <button type="button" class="frame-seg ip" data-layer="ip" style="flex: 20">
+          <span class="seg-tag">L3</span><span class="seg-name">IPv4</span><span class="seg-bytes">20 B</span>
+        </button>
+        <button type="button" class="frame-seg l4 active" data-layer="l4" id="l4-strip" style="flex: 20">
+          <span class="seg-tag">L4</span><span class="seg-name" id="l4-strip-name">TCP</span><span class="seg-bytes" id="l4-strip-bytes">20 B</span>
+        </button>
+        <button type="button" class="frame-seg payload" data-layer="payload" style="flex: 40">
+          <span class="seg-tag">L7</span><span class="seg-name">Payload</span><span class="seg-bytes">1460 B MSS</span>
+        </button>
+      </div>
+
+      <div class="rfc-layout">
+        <div class="rfc-wrap">
+          <div class="bit-ruler">
+            <span>Bit 0</span><span>8</span><span>16</span><span>24</span><span>31</span>
+          </div>
+          <div class="rfc-grid" id="rfc-grid"></div>
+        </div>
+        <aside class="field-detail" id="field-detail">
+          <div class="detail-badge" id="detail-badge">TCP &middot; 32 BITS</div>
+          <h3 id="detail-title">Sequence Number</h3>
+          <div class="detail-meta" id="detail-meta">Bytes 4&ndash;7 &middot; Example: <code>0x000003E8</code> (1000)</div>
+          <p id="detail-desc">Marks the byte position of this segment in the stream so the receiver can reassemble out-of-order packets into the exact original order.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 1B: JSON vs PROTOBUF ON THE WIRE -->
+    <section class="card" id="serial-section">
+      <div class="card-head">
+        <div>
+          <h2>2. Payload Serialization: JSON (40 B) vs Protobuf (15 B)</h2>
+          <p class="sub">Hover any schema field to highlight its exact bytes on both wires. Protobuf removes field names and quotes.</p>
+        </div>
+        <div class="schema-pills" id="schema-pills">
+          <button type="button" class="pill active" data-field="all">All Fields</button>
+          <button type="button" class="pill" data-field="id">id = "123"</button>
+          <button type="button" class="pill" data-field="name">name = "John Doe"</button>
+        </div>
+      </div>
+
+      <div class="serial-compare">
+        <div class="wire-block">
+          <div class="wire-header">
+            <span class="wire-title">REST / JSON</span>
+            <span class="wire-stat warn">40 bytes &middot; 72% syntax overhead</span>
+          </div>
+          <div class="byte-tiles" id="json-tiles"></div>
+        </div>
+
+        <div class="wire-block">
+          <div class="wire-header">
+            <span class="wire-title">gRPC / Protobuf</span>
+            <span class="wire-stat good">15 bytes &middot; 2.6&times; smaller on wire</span>
+          </div>
+          <div class="byte-tiles" id="proto-tiles"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 2: LIVE TCP vs UDP WIRE SIMULATOR -->
+    <section class="card" id="sim-section">
+      <div class="card-head">
+        <div>
+          <h2>3. Live Wire Simulator: TCP vs UDP Under Packet Loss</h2>
+          <p class="sub">Click <strong>Drop Next Packet</strong> (or click any packet in flight) to compare TCP Fast Retransmit against UDP fire-and-forget.</p>
+        </div>
+        <div class="segmented" id="sim-proto-switch">
+          <button type="button" class="seg active" data-mode="tcp">TCP (Reliable)</button>
+          <button type="button" class="seg" data-mode="udp">UDP (Best-Effort)</button>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="wire-canvas"></canvas>
+      </div>
+
+      <div class="sim-bar">
+        <div class="sim-actions">
+          <button type="button" class="btn primary" id="sim-restart">Restart Flow</button>
+          <button type="button" class="btn danger" id="sim-drop">Drop Next Packet</button>
+          <button type="button" class="btn ghost" id="sim-pause">Pause</button>
+        </div>
+
+        <div class="sim-pace">
+          <label for="sim-pace-slider">Pace</label>
+          <input type="range" id="sim-pace-slider" min="20" max="200" value="85" />
+          <span id="sim-pace-val">0.85&times;</span>
+        </div>
+
+        <div class="sim-metrics">
+          <span>Delivered: <strong id="m-delivered">0</strong></span>
+          <span>Buffered: <strong id="m-buffered">0</strong></span>
+          <span>Retransmits: <strong id="m-retx">0</strong></span>
+          <span>Lost: <strong id="m-lost">0</strong></span>
+        </div>
+      </div>
+      <div class="sim-log" id="sim-log">TCP: Initiating 3-Way Handshake (SYN &rarr; SYN-ACK &rarr; ACK)...</div>
+    </section>
+  </main>
+
+  <script type="module" src="./learn.js"></script>
+</body>
+</html>

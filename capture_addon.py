@@ -304,7 +304,7 @@ class CaptureAPIHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
-        if path in ("/", "/index.html", "/styles.css", "/app.js", "/swarm-engine.js", "/data-sources.js", "/network-labs.js"):
+        if path in ("/", "/index.html", "/styles.css", "/app.js", "/swarm-engine.js", "/data-sources.js", "/network-labs.js", "/learn.html", "/learn.css", "/learn.js"):
             rel = "index.html" if path == "/" else path.lstrip("/")
             file_path = os.path.join(WEB_DIR, rel)
             if os.path.isfile(file_path):
